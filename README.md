@@ -10,6 +10,7 @@
 * **NIM          :** 20251020004  
 * **Kelas / Smt  :** TI Semester 3  
 * **Project Laravel :** [`praktik-pbo/`](./)  
+* **Repositori GitHub :** [https://github.com/hafifradhitya/tugas-pbo-pertemuan9](https://github.com/hafifradhitya/tugas-pbo-pertemuan9)  
 * **Topik Domain :** Inventaris Lab UCIC — Manajemen Peralatan Laboratorium  
 
 ---
