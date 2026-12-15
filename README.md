@@ -100,7 +100,11 @@ praktik-pbo/
 
 ### A. Route (`routes/web.php`) — Entry Point Aplikasi
 
-Route utama mengarahkan `/` ke `equipments.index`, mendaftarkan resource `equipments` (tanpa `show`), serta mendaftarkan `categories` untuk `index` dan `destroy`.
+Route mendefinisikan URL aplikasi dan mengarahkannya ke method yang sesuai di Controller. Route utama `/` langsung mengarahkan ke `equipments.index`, `equipments` didaftarkan sebagai resource route (tanpa `show`), dan `categories` didaftarkan untuk `index` serta `destroy`.
+
+<p align="center">
+  <img src="docs/images-code/web.png" alt="routes/web.php" width="800">
+</p>
 
 | Method | URI | Controller Method | Nama Route |
 |--------|-----|-------------------|------------|
@@ -123,20 +127,54 @@ Logika validasi dipisahkan ke class Form Request agar Controller tetap ramping d
 - `UpdateEquipmentRequest` memakai `Rule::unique('equipments', 'code')->ignore($equipmentId)` agar edit data tanpa mengubah kode tidak ditolak.
 - `messages()` menyediakan pesan error berbahasa Indonesia yang jelas.
 
+<p align="center">
+  <img src="docs/images-code/StoreEquipmentRequest.png" alt="StoreEquipmentRequest.php" width="800">
+</p>
+
+<p align="center">
+  <img src="docs/images-code/UpdateEquipmentRequest.png" alt="UpdateEquipmentRequest.php" width="800">
+</p>
+
 ---
 
-### C. Controller (`EquipmentController` & `CategoryController`)
+### C. Controller (`EquipmentController`, `CategoryController` & `AppServiceProvider`)
 
 - `EquipmentController::index()` memakai `Equipment::with('category')` untuk mencegah *N+1 query*, `when()` untuk kondisi opsional, **closure grouping** `where(function ($sub) ...)` agar kondisi `OR` pencarian tidak membocorkan filter kategori, serta `paginate(10)->withQueryString()`.
 - `store()` dan `update()` hanya menggunakan `$request->validated()` untuk mencegah celah *mass assignment*.
 - `CategoryController::destroy()` membungkus `$category->delete()` dalam `try-catch (QueryException $e)`, mencatat log error lewat `report($e)`, dan mengirim pesan alert merah yang ramah.
+- `AppServiceProvider::boot()` memanggil `Paginator::useBootstrapFive()` agar pagination selaras dengan Bootstrap 5.
+
+<p align="center">
+  <img src="docs/images-code/EquipmentController.png" alt="EquipmentController.php" width="800">
+</p>
+
+<p align="center">
+  <img src="docs/images-code/CategoryController.png" alt="CategoryController.php" width="800">
+</p>
+
+<p align="center">
+  <img src="docs/images-code/AppServiceProvider.png" alt="AppServiceProvider.php" width="800">
+</p>
 
 ---
 
-### D. Blade View (`@error`, `old()`, & Halaman 404 Kustom)
+### D. Blade View (`index.blade.php`, `_form.blade.php`, & `404.blade.php`)
 
-- Partial `_form.blade.php` menampilkan ringkasan `$errors->any()`, batas merah `is-invalid` per kolom, pesan `@error('field')`, dan mempertahankan ketikan pengguna melalui `old('field', $equipment->field ?? '')`.
+- `equipments/index.blade.php` menampilkan form search + filter `GET`, tabel peralatan dengan badge kondisi, tombol aksi, serta `{{ $equipments->links() }}`.
+- Partial `equipments/_form.blade.php` menampilkan ringkasan `$errors->any()`, batas merah `is-invalid` per kolom, pesan `@error('field')`, dan mempertahankan ketikan pengguna melalui `old('field', $equipment->field ?? '')`.
 - `resources/views/errors/404.blade.php` menampilkan halaman 404 yang rapi dengan tombol kembali ke daftar peralatan.
+
+<p align="center">
+  <img src="docs/images-code/index.blade.png" alt="resources/views/equipments/index.blade.php" width="800">
+</p>
+
+<p align="center">
+  <img src="docs/images-code/_form.blade.png" alt="resources/views/equipments/_form.blade.php" width="800">
+</p>
+
+<p align="center">
+  <img src="docs/images-code/404.blade.png" alt="resources/views/errors/404.blade.php" width="800">
+</p>
 
 ---
 
